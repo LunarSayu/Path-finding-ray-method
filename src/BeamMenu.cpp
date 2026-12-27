@@ -21,7 +21,6 @@ beambot::GameObjectLite classifyObject(GameObject* obj) {
     lite.cx = rect.getMidX();
     lite.cy = rect.getMidY();
 
-    // Common Geometry Dash object classification
     switch (obj->m_objectType) {
         case GameObjectType::Solid:
         case GameObjectType::Slope:
@@ -96,30 +95,29 @@ beambot::GameObjectLite classifyObject(GameObject* obj) {
             lite.paramU8 = 0;
             break;
         default:
-            // Speed portals by object ID
             if (obj->m_objectID == 101) {
                 lite.kind = beambot::ObjKind::PortalSize;
-                lite.paramU8 = 1; // Mini
+                lite.paramU8 = 1;
             } else if (obj->m_objectID == 99) {
                 lite.kind = beambot::ObjKind::PortalSize;
-                lite.paramU8 = 0; // Big
+                lite.paramU8 = 0;
             } else if (obj->m_objectID == 200) {
                 lite.kind = beambot::ObjKind::PortalSpeed;
-                lite.paramF = 251.16f; // 0.5x
+                lite.paramF = 251.16f;
             } else if (obj->m_objectID == 201) {
                 lite.kind = beambot::ObjKind::PortalSpeed;
-                lite.paramF = 311.58f; // 1x
+                lite.paramF = 311.58f;
             } else if (obj->m_objectID == 202) {
                 lite.kind = beambot::ObjKind::PortalSpeed;
-                lite.paramF = 387.42f; // 2x
+                lite.paramF = 387.42f;
             } else if (obj->m_objectID == 203) {
                 lite.kind = beambot::ObjKind::PortalSpeed;
-                lite.paramF = 468.00f; // 3x
+                lite.paramF = 468.00f;
             } else if (obj->m_objectID == 1334) {
                 lite.kind = beambot::ObjKind::PortalSpeed;
-                lite.paramF = 576.00f; // 4x
+                lite.paramF = 576.00f;
             } else {
-                lite.id = -1; // Ignore decorative object
+                lite.id = -1;
             }
             break;
     }
@@ -187,9 +185,6 @@ void BeamBotController::extractLevelFromPlayLayer(PlayLayer* playLayer) {
 
 void BeamBotController::preparePreComputeFromLevel(GJGameLevel* level) {
     if (!level) return;
-    // Before entering PlayLayer, reset the solver with a fresh empty grid placeholder
-    // unless already extracted; when the user enters the level, extractLevelFromPlayLayer
-    // replaces it with exact live GameObject rects and starts Pre-Compute automatically.
     auto cfg = loadConfigFromSettings();
     m_pathfinder.setConfig(cfg);
 }
@@ -241,7 +236,6 @@ bool BeamMenuPopup::init() {
     menu->setPosition({ 0.f, 0.f });
     m_mainLayer->addChild(menu);
 
-    // Row 1: Enable toggle + Mode switch button
     auto enableToggle = CCMenuItemToggler::createWithStandardSprites(
         this, menu_selector(BeamMenuPopup::onToggleEnabled), 0.7f
     );
@@ -266,7 +260,6 @@ bool BeamMenuPopup::init() {
     m_modeLabel->setPosition({ winSize.width * 0.5f + 8.f, winSize.height - 74.f });
     m_mainLayer->addChild(m_modeLabel);
 
-    // Row 2: Parameter cycle buttons
     auto makeCycleBtn = [&](const char* title, float x, float y, SEL_MenuHandler sel) {
         auto spr = ButtonSprite::create(title, "bigFont.fnt", "GJ_button_01.png", 0.5f);
         spr->setScale(0.6f);
@@ -300,7 +293,6 @@ bool BeamMenuPopup::init() {
     m_shipPhysLabel->setPosition({ 308.f, winSize.height - 122.f });
     m_mainLayer->addChild(m_shipPhysLabel);
 
-    // Row 3: Debug Beam + Continuous Optimize toggles
     auto beamToggle = CCMenuItemToggler::createWithStandardSprites(
         this, menu_selector(BeamMenuPopup::onToggleDebugBeam), 0.65f
     );
@@ -327,7 +319,6 @@ bool BeamMenuPopup::init() {
     optLbl->setPosition({ 212.f, winSize.height - 148.f });
     m_mainLayer->addChild(optLbl);
 
-    // Row 4: Action buttons
     auto solveSpr = ButtonSprite::create("Pre-Compute", "bigFont.fnt", "GJ_button_01.png", 0.5f);
     solveSpr->setScale(0.62f);
     auto solveBtn = CCMenuItemSpriteExtra::create(solveSpr, this, menu_selector(BeamMenuPopup::onPreCompute));
@@ -346,7 +337,6 @@ bool BeamMenuPopup::init() {
     clearBtn->setPosition({ 280.f, 66.f });
     menu->addChild(clearBtn);
 
-    // Live telemetry footer
     m_statusLabel = CCLabelBMFont::create("Status: Idle", "goldFont.fnt");
     m_statusLabel->setScale(0.45f);
     m_statusLabel->setPosition({ winSize.width * 0.5f, 36.f });
@@ -445,12 +435,12 @@ void BeamMenuPopup::onCycleBudget(CCObject*) {
     auto cfg = BeamBotController::get().loadConfigFromSettings();
     int next = kValues[0];
     for (size_t i = 0; i < kValues.size(); ++i) {
-        if (kValues[i] == cfg.targetTpsBudget) {
+        if (kValues[i] == cfg.targetTicksPerSec) {
             next = kValues[(i + 1) % kValues.size()];
             break;
         }
     }
-    cfg.targetTpsBudget = next;
+    cfg.targetTicksPerSec = next;
     BeamBotController::get().saveConfigToSettings(cfg);
     refreshLabels();
 }

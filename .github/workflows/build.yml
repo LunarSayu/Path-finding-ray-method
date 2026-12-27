@@ -12,21 +12,8 @@ permissions:
 
 jobs:
   build:
-    name: Build (${{ matrix.name }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Android64
-            os: ubuntu-latest
-            target: Android64
-            sdk: v6.1.0
-          - name: Windows
-            os: windows-latest
-            target: Win64
-            sdk: v6.1.0
-
+    name: Build (Android64)
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,20 +21,20 @@ jobs:
       - name: Build Geode mod
         uses: geode-sdk/build-geode-mod@main
         with:
-          target: ${{ matrix.target }}
-          sdk: ${{ matrix.sdk }}
+          target: Android64
+          sdk: v6.1.0
           combine: false
 
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BeamBot-${{ matrix.name }}
+          name: BeamBot-Android64
           path: build/*.geode
           if-no-files-found: warn
           retention-days: 30
 
   release:
-    name: Combine & Publish Release
+    name: Publish Release
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest

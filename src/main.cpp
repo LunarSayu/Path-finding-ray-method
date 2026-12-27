@@ -29,11 +29,11 @@ void drawBeamRays(CCDrawNode* node, const std::vector<beambot::BeamRay>& rays) {
 
         ccColor4F col;
         if (!ray.alive) {
-            col = { 1.0f, 0.22f, 0.22f, 0.65f }; // Red = dead/pruned beam
+            col = { 1.0f, 0.22f, 0.22f, 0.65f };
         } else if (ray.isClickBranch) {
-            col = { 0.15f, 0.90f, 1.0f, 0.85f }; // Cyan = alive click beam
+            col = { 0.15f, 0.90f, 1.0f, 0.85f };
         } else {
-            col = { 0.20f, 1.0f, 0.35f, 0.75f }; // Green = alive no-click (0 cost!)
+            col = { 0.20f, 1.0f, 0.35f, 0.75f };
         }
 
         for (size_t i = 1; i < ray.points.size(); ++i) {
@@ -162,7 +162,6 @@ class $modify(BeamPlayLayer, PlayLayer) {
             return;
         }
 
-        // Track 240 TPS tick count relative to elapsed frame dt
         m_fields->m_tickAccum += dt * static_cast<float>(beambot::kSimTPS);
         int ticksThisFrame = static_cast<int>(m_fields->m_tickAccum);
         if (ticksThisFrame > 0) {
@@ -170,14 +169,12 @@ class $modify(BeamPlayLayer, PlayLayer) {
             ctrl.m_currentTick += static_cast<uint32_t>(ticksThisFrame);
         }
 
-        // Per-frame search budget derived from targetTicksPerSec (default 2400 TPS = 10x real-time)
         const int frameBudget = std::max(
             24,
-            static_cast<int>(cfg.targetTpsBudget * std::max(dt, 1.0f / 240.0f))
+            static_cast<int>(cfg.targetTicksPerSec * std::max(dt, 1.0f / 240.0f))
         );
 
         if (cfg.mode == beambot::SolverMode::PreCompute) {
-            // Replay best minimum-click schedule discovered so far
             const bool wantHold = ctrl.pathfinder().sampleScheduleHold(ctrl.m_currentTick);
             applyBotInput(this, wantHold);
 
@@ -187,7 +184,6 @@ class $modify(BeamPlayLayer, PlayLayer) {
             return;
         }
 
-        // Live Compute Mode: shoot invisible beams ahead of player & advance min-click search
         auto liveState = ctrl.makeStartState(this);
         liveState.tick = ctrl.m_currentTick;
 
@@ -205,7 +201,6 @@ class $modify(BeamPlayLayer, PlayLayer) {
         );
 
         if (triggerRollback) {
-            // All 240 ticks in the 1s window died -> snap back to known-safe state and re-branch
             if (m_player1) {
                 m_player1->setPosition({ safeRollback.x, safeRollback.y });
                 m_player1->m_yVelocity = static_cast<double>(safeRollback.yVel) / 60.0;

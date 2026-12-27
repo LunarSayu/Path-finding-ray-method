@@ -110,8 +110,8 @@ class $modify(BeamPlayLayer, PlayLayer) {
         std::vector<beambot::BeamRay> m_lastRays;
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
 
         auto& ctrl = BeamBotController::get();
         ctrl.extractLevelFromPlayLayer(this);
@@ -173,7 +173,7 @@ class $modify(BeamPlayLayer, PlayLayer) {
         // Per-frame search budget derived from targetTicksPerSec (default 2400 TPS = 10x real-time)
         const int frameBudget = std::max(
             24,
-            static_cast<int>(cfg.targetTicksPerSec * std::max(dt, 1.0f / 240.0f))
+            static_cast<int>(cfg.targetTpsBudget * std::max(dt, 1.0f / 240.0f))
         );
 
         if (cfg.mode == beambot::SolverMode::PreCompute) {
